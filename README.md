@@ -9,8 +9,6 @@ This repository benchmarks five time-series forecasting methods on 17 image-deri
 traits of barley plants (several genotypes, control vs drought stress) imaged daily on a
 LemnaTec high-throughput phenotyping platform.
 
-Master's thesis project, M.Sc. Scientific Instrumentation, Ernst-Abbe-Hochschule Jena,
-in collaboration with IPK Gatersleben.
 
 | | |
 |---|---|
