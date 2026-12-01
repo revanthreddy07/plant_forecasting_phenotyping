@@ -1,0 +1,78 @@
+# =============================================================================
+# phenoforecast - default experiment configuration
+# All paths are relative to the repository root.
+# =============================================================================
+
+data:
+  csv_path: data/KP_results_with_metadata.csv
+  id_col: PlantID
+  day_col: Day Id                 # days after sowing (DAS); sowing 2024-10-21
+  genotype_col: Genotype (Linie)
+  treatment_col: Treatment
+  treatments: [control, stress]   # rows with any other label (e.g. "extra") are dropped
+  reference_genotype: Barke       # sequenced reference cultivar, used for DTW alignment
+  traits:
+    - Area_vis_side_avg
+    - BBX_Width_vis_side_avg
+    - BBX_Height_vis_side_avg
+    - mean_rgb_color_R_vis_side_avg
+    - mean_rgb_color_G_vis_side_avg
+    - mean_rgb_color_B_vis_side_avg
+    - mean_rgb_color_R_normalized_vis_side_avg
+    - mean_rgb_color_G_normalized_vis_side_avg
+    - mean_rgb_color_B_normalized_vis_side_avg
+    - mean_hsv_color_H_vis_side_avg
+    - mean_hsv_color_S_vis_side_avg
+    - mean_hsv_color_V_vis_side_avg
+    - hsv_color_ratio_yellow2green_vis_side_avg
+    - hsv_color_ratio_red2green_vis_side_avg
+    - hsv_color_ratio_brownw2green_vis_side_avg
+    - Area_flu_side_avg
+    - Area_vis_top
+
+cleaning:
+  robust_z: 5.0          # |robust z| within (treatment, genotype, day) above this -> set to NaN
+  max_gap_days: 3        # interior gaps up to this length are linearly interpolated
+  min_coverage: 0.70     # plants imaged on fewer than this fraction of days are dropped
+
+experiment:
+  stress_onset_day: 40   # marked on every time axis; confirm against the experiment log
+  levels: [genotype, plant]
+  window: 10             # past days the model sees
+  horizons: [1]          # days ahead; e.g. [1, 3, 7] for the horizon study
+  cv_folds:
+    genotype: 4          # GroupKFold over genotypes (3 genotypes held out per fold)
+    plant: 5             # GroupKFold over plants (stratified by genotype)
+  seed: 42
+
+models:
+  persistence: {}        # naive reference: tomorrow = today
+  linear:
+    alpha: 1.0           # ridge penalty on the flattened 10-day window
+  dtw_knn:
+    k: 5
+    band: 2              # Sakoe-Chiba band radius (days)
+    prefilter: 200       # Euclidean pre-selection before exact DTW
+    weighted: true       # inverse-distance weighting of neighbours
+  arhmm:
+    n_states: 3
+    n_iter: 30
+    ridge: 1.0           # shrinks each state's AR(1) matrix towards identity
+    cov_floor: 0.001
+    sticky: 5.0          # Dirichlet pseudo-counts on self-transitions
+  rnn: &neural
+    hidden: 32
+    layers: 1
+    dropout: 0.1
+    lr: 0.001
+    weight_decay: 0.0001
+    batch_size: 128
+    max_epochs: 80
+    patience: 8
+    val_fraction: 0.15
+    mc_samples: 30       # MC-dropout passes for prediction intervals
+  lstm: *neural
+
+output:
+  dir: outputs
+  dpi: 300

@@ -1,0 +1,26 @@
+# data is not redistributed (see data/README.md)
+data/*
+!data/README.md
+
+# generated outputs
+outputs/
+outputs_demo/
+*.log
+
+# python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.venv/
+venv/
+.ipynb_checkpoints/
+
+# editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+outputs_notebook/
+notebooks/outputs_notebook/
